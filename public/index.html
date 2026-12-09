@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hub de Links</title>
+<meta name="claude:search" content="Página de consulta com a lista dos aplicativos, sites, documentos e plataformas da Cinthia: nome, link e quais plataformas cada um usa (Supabase, GitHub, Cloudflare e outras). Tem busca e filtro por tipo. Visual limpo em cartões, estilo catálogo ou diretório de links.">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#16202e;--mute:#6b7686;--line:#e3e7ee;--accent:#1d4ed8;--accent-soft:#e8efff;--warn:#b45309;--warn-soft:#fff4e0}
+@media (prefers-color-scheme:dark){:root{--bg:#0f141b;--card:#171e28;--ink:#e8edf4;--mute:#8d99ab;--line:#263040;--accent:#7aa2ff;--accent-soft:#1c2a47;--warn:#f5b455;--warn-soft:#3a2a10}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:980px;margin:0 auto;padding:32px 20px 64px}
+h1{font-size:28px;margin:0 0 4px;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:0 0 24px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:22px}
+.bar input{flex:1 1 220px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit}
+.chip{padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.count{color:var(--mute);font-size:14px;margin-left:auto}
+</style>
+<div class="wrap">
+  <h1>Hub de Links</h1>
+  <p class="sub">Tudo que a gente criou e usa: nome, link e quais plataformas cada coisa usa.</p>
+  <div class="bar">
+    <input id="q" type="search" placeholder="Buscar por nome, plataforma ou observação…" aria-label="Buscar">
+    <span id="chips"></span>
+    <span class="count" id="count"></span>
+  </div>
+  <div id="resumo" class="resumo"></div>
+  <div id="list"></div>
+</div>
+
+<style>
+.group{margin:28px 0 10px;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}
+.card{display:grid;grid-template-columns:1.2fr 1.6fr 1.2fr;gap:8px 20px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:10px}
+.nome{font-weight:650;font-size:17px}
+.obs{color:var(--mute);font-size:14px;margin-top:2px}
+.lbl{display:none;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--mute);margin-bottom:2px}
+.card a{color:var(--accent);text-decoration:none;word-break:break-all}
+.card a:hover{text-decoration:underline}
+.falta{display:inline-block;background:var(--warn-soft);color:var(--warn);border-radius:8px;padding:2px 9px;font-size:13px}
+.pls{display:flex;flex-wrap:wrap;gap:6px}
+.pl{background:#e1f5e8;color:#15803d;border-radius:8px;padding:2px 10px;font-size:13px;font-weight:600}
+.pl.q{background:var(--warn-soft);color:var(--warn)}
+@media (prefers-color-scheme:dark){.pl,.resumo{background:#12301f;color:#4ade80}}
+.nada{color:var(--mute)}
+.sec{display:block;font-size:13px;margin-top:3px}
+.edit{display:flex;gap:6px;flex-wrap:wrap}
+.edit input{flex:1 1 160px;min-width:0;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px}
+.mini{padding:6px 12px;border:0;border-radius:8px;background:var(--accent);color:#fff;font:inherit;font-size:13px;cursor:pointer}
+.mini.ghost{background:transparent;color:var(--mute);border:1px solid var(--line);padding:4px 10px}
+.mini:disabled{opacity:.5}
+.msg{display:block;font-size:12px;color:var(--mute);margin-top:3px}
+.resumo{background:#e1f5e8;color:#15803d;border-radius:10px;padding:10px 14px;font-size:14px;font-weight:600;margin-bottom:6px}
+.empty{text-align:center;color:var(--mute);padding:40px 0}
+@media (max-width:700px){.card{grid-template-columns:1fr}.lbl{display:block}}
+</style>
+
+<script>
+/* Para adicionar algo, é só pedir no chat: "adiciona X, link Y, usa as plataformas A e B". */
+const ITENS = [
+  {nome:"Interclubes", tipo:"Aplicativo", link:"https://cinthiatoma.github.io/interclubes/?v=2#cal", plat:["GitHub","Supabase"], obs:"Mesmo repositório do Meus Jogos."},
+  {nome:"Meus Jogos", tipo:"Aplicativo", link:"https://cinthiatoma.github.io/interclubes/jogos/", plat:["GitHub","Supabase"], obs:"Fica na subpasta jogos do repositório do Interclubes."},
+  {nome:"Tabi", tipo:"Aplicativo", link:"https://cinthiatoma.github.io/tabi/#roteiro", plat:["GitHub","Supabase"], obs:""},
+  {nome:"Gestor Financeiro", tipo:"Aplicativo", link:"https://controlefinanceirocf.up.railway.app/inicio", plat:["GitHub","Railway"], obs:"Usa Railway, diferente dos demais."},
+  {nome:"PLDGC (apresentação dos cursos)", tipo:"Documento", link:"https://canva.link/658gq89uihrk6u6", plat:["Canva"], obs:"Apresentação para validação."},
+  {nome:"Gestor de infoprodutos", tipo:"Documento", link:"https://pld-jesse.cinthia-stoma.workers.dev/", plat:["GitHub","Cloudflare","OpenCode"], obs:"Site de gestão dos infoprodutos."},
+  {nome:"Romero RA", tipo:"Documento", link:"https://127.0.0.1:8123/", plat:["Servidor do Marcel"], obs:"Site Romero Almeida"},
+  /* custo: texto mostrado; valor: número em R$/mês (0 = grátis, null = ainda não sei) */
+  {nome:"Supabase", tipo:"Plataforma", link:"https://supabase.com/dashboard", plat:[], custo:"Grátis", valor:0, obs:""},
+  {nome:"GitHub", tipo:"Plataforma", link:"https://github.com", plat:[], custo:"Grátis", valor:0, obs:""},
+  {nome:"Cloudflare", tipo:"Plataforma", link:"https://dash.cloudflare.com", plat:[], custo:"Grátis", valor:0, obs:""},
+  {nome:"Railway", tipo:"Plataforma", link:"https://railway.com", plat:[], custo:"Grátis", valor:0, obs:""},
+  {nome:"Notion", tipo:"Plataforma", link:"https://www.notion.so", plat:[], custo:"Grátis", valor:0, obs:""},
+  {nome:"Canva", tipo:"Plataforma", link:"https://www.canva.com", plat:[], custo:"Grátis", valor:0, obs:""},
+  {nome:"Claude", tipo:"IA", link:"https://claude.ai", plat:[], custo:"Pro: US$ 20/mês (≈ R$ 108)", valor:108, obs:""},
+  {nome:"OpenCode", tipo:"IA", link:"https://opencode.ai", plat:[], custo:"≈ R$ 55/mês", valor:55, obs:""},
+  {nome:"ChatGPT", tipo:"IA", link:"https://chatgpt.com", plat:[], custo:"Grátis", valor:0, obs:""}
+];
+const TIPOS = ["Aplicativo","Documento","Plataforma","IA"];
+const GRUPOS = {Aplicativo:"Aplicativos", Documento:"Sites e documentos", Plataforma:"Plataformas e hospedagem", IA:"Inteligência artificial"};
+let filtro = "Todos";
+const $ = id => document.getElementById(id);
+
+function el(tag, cls, txt){ const e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
+function campo(rotulo){ const d=el("div"); d.appendChild(el("div","lbl",rotulo)); return d; }
+function mostrarUrl(u){ return u.replace(/^https?:\/\//,"").replace(/\/$/,""); }
+
+
+const editando = new Set();
+
+function normalizar(v){
+  v = v.trim();
+  if(!v) return "";
+  v = v.replace(/^http:\/\//i,"https://");
+  if(!/^https:\/\//i.test(v)) v = "https://" + v;
+  return v;
+}
+
+async function salvarLink(i, valor, btn, msg){
+  const novo = normalizar(valor);
+  btn.disabled = true; msg.textContent = "Salvando…";
+  try {
+    const r = await fetch("/api/links", {method:"PUT", headers:{"content-type":"application/json"}, body:JSON.stringify({nome:i.nome, link:novo})});
+    if(!r.ok) throw new Error(r.status);
+    i.link = novo; editando.delete(i.nome); render();
+  } catch(e){ msg.textContent = "Não consegui salvar. Tente de novo."; btn.disabled = false; }
+}
+
+async function carregarLinks(){
+  try {
+    const r = await fetch("/api/links", {cache:"no-store"});
+    if(!r.ok) return;
+    const salvos = await r.json();
+    ITENS.forEach(i => { if(Object.prototype.hasOwnProperty.call(salvos, i.nome)) i.link = salvos[i.nome]; });
+    render();
+  } catch(e){}
+}
+
+function montarLink(i, l){
+  const modoEdicao = !i.link || editando.has(i.nome);
+  if(modoEdicao){
+    const linha = el("div","edit");
+    const inp = el("input"); inp.type="url"; inp.placeholder="Colar o link aqui"; inp.value = i.link || ""; inp.setAttribute("aria-label","Link de "+i.nome);
+    const ok = el("button","mini","Salvar"); ok.type="button";
+    const msg = el("span","msg");
+    ok.onclick = () => salvarLink(i, inp.value, ok, msg);
+    inp.addEventListener("keydown", e => { if(e.key==="Enter") ok.click(); });
+    linha.appendChild(inp); linha.appendChild(ok);
+    if(i.link){ const x=el("button","mini ghost","Cancelar"); x.type="button"; x.onclick=()=>{ editando.delete(i.nome); render(); }; linha.appendChild(x); }
+    l.appendChild(linha); l.appendChild(msg);
+  } else {
+    const x=el("a",null,mostrarUrl(i.link)); x.href=i.link; x.target="_blank"; x.rel="noopener"; l.appendChild(x);
+    const e=el("button","mini ghost","editar"); e.type="button"; e.onclick=()=>{ editando.add(i.nome); render(); }; l.appendChild(document.createTextNode(" ")); l.appendChild(e);
+  }
+}
+
+function card(i){
+  const c = el("div","card");
+  const a = el("div"); a.appendChild(el("div","nome",i.nome)); if(i.obs) a.appendChild(el("div","obs",i.obs)); c.appendChild(a);
+  const l = campo("Link");
+  montarLink(i, l);
+  c.appendChild(l);
+  if(i.custo){
+    const p = campo("Quanto pago");
+    p.appendChild(el("span", i.valor===null?"pl q":"pl", i.custo));
+    c.appendChild(p);
+  } else {
+    const p = campo("Plataformas");
+    if(i.plat.length){ const box=el("div","pls"); i.plat.forEach(n=>box.appendChild(el("span","pl"+(/confirmar/i.test(n)?" q":""),n))); p.appendChild(box); }
+    else p.appendChild(el("span","nada","—"));
+    c.appendChild(p);
+  }
+  return c;
+}
+
+function render(){
+  const q = $("q").value.trim().toLowerCase();
+  const lista = $("list"); lista.replaceChildren();
+  let n = 0;
+  for(const t of TIPOS){
+    if(filtro!=="Todos" && filtro!==t) continue;
+    const itens = ITENS.filter(i => i.tipo===t && (!q || (i.nome+" "+i.plat.join(" ")+" "+i.obs+" "+i.link).toLowerCase().includes(q)));
+    if(!itens.length) continue;
+    lista.appendChild(el("div","group",GRUPOS[t]));
+    itens.forEach(i => { lista.appendChild(card(i)); n++; });
+  }
+  if(!n) lista.appendChild(el("div","empty","Nada encontrado."));
+  $("count").textContent = n + (n===1?" item":" itens");
+}
+
+(function resumo(){
+  const com = ITENS.filter(i=>i.custo);
+  const total = com.reduce((s,i)=>s+(i.valor||0),0);
+  const falta = com.filter(i=>i.valor===null).length;
+  const r = $("resumo");
+  r.textContent = "Gasto mensal conhecido: ≈ R$ " + total + (falta ? " · faltam " + falta + " valores a confirmar" : "");
+})();
+
+const chips = $("chips");
+["Todos",...TIPOS].forEach(t=>{
+  const b = el("button","chip",t==="Todos"?"Todos":GRUPOS[t]); b.type="button"; b.setAttribute("aria-pressed", t===filtro);
+  b.onclick = ()=>{ filtro=t; [...chips.children].forEach(x=>x.setAttribute("aria-pressed", x===b)); render(); };
+  chips.appendChild(b); chips.appendChild(document.createTextNode(" "));
+});
+$("q").addEventListener("input", render);
+render();
+carregarLinks();
+</script>
+</body>
+</html>

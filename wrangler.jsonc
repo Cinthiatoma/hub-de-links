@@ -1,0 +1,7 @@
+{
+  "name": "hub-de-links",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+  "kv_namespaces": [{ "binding": "LINKS", "id": "49c786978a5c40fca16b3e58311b1581" }]
+}
