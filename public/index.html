@@ -49,7 +49,7 @@ h1{font-size:28px;margin:0 0 4px;letter-spacing:-.02em}
 .pl.q{background:var(--warn-soft);color:var(--warn)}
 @media (prefers-color-scheme:dark){body .pl:not(.q),body .resumo{background:#12301f;color:#4ade80}}
 .nada{color:var(--mute)}
-.ferr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin-top:10px;font-size:13px;color:var(--mute)}
+.ferr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-top:10px;font-size:13px}
 .ferr label{display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--ink)}
 .ferr input{accent-color:#15803d;width:16px;height:16px;margin:0}
 .sec{display:block;font-size:13px;margin-top:3px}
@@ -151,7 +151,6 @@ function montarFerr(i){
   if(!i.ferr) i.ferr = {opencode:false, claude:false};
   const box = el("div","ferr");
   const msg = el("span","msg");
-  box.appendChild(el("span",null,"Feito no:"));
   [["opencode","OpenCode"],["claude","Claude Code"]].forEach(([k,nome])=>{
     const lb = el("label"); const cb = el("input"); cb.type = "checkbox"; cb.checked = !!i.ferr[k];
     cb.onchange = async () => {
